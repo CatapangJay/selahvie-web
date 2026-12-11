@@ -1,77 +1,65 @@
-import Image from "next/image";
 import { templates } from "@/data/templates";
 import TemplateGrid from "@/components/templates/TemplateGrid";
 import FloralSprig from "@/components/ui/FloralSprig";
-import { weddingImages } from "@/lib/weddingImages";
-
+import { formatPrice } from "@/lib/utils";
 
 export const metadata = {
   title: "Wedding website templates — Be My Guest",
-  description: "Browse our curated collection of beautiful, customizable wedding website templates.",
+  description:
+    "Eight wedding website templates, each opening with its own invitation. Add your names, photos and details, collect RSVPs, and pay once.",
 };
 
 export default function TemplatesPage() {
-  return (
-    <div>
-      {/* Header band — wedding image + bordeaux wash, curved bottom sweep */}
-      <div
-        className="relative flex flex-col items-center justify-center overflow-hidden text-center"
-        style={{
-          minHeight: "clamp(340px, 46vw, 520px)",
-          // Extra bottom padding so the arced sweep doesn't visually pull the
-          // centered content low — content stays optically centered in the band.
-          paddingTop: "clamp(6rem, 12vw, 9rem)",
-          paddingBottom: "clamp(6rem, 12vw, 9rem)",
-        }}
-      >
-        {/* Background image */}
-        <div className="absolute inset-0 z-0" aria-hidden>
-          <Image
-            src={weddingImages.ceremony}
-            alt=""
-            fill
-            priority
-            className="object-cover"
-            sizes="100vw"
-          />
-          {/* Bordeaux wash for contrast + brand tone */}
-          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(61,18,28,0.82) 0%, rgba(61,18,28,0.74) 55%, rgba(61,18,28,0.9) 100%)" }} />
-        </div>
+  const minPrice = Math.min(...templates.map((t) => t.price));
 
+  return (
+    <div className="overflow-x-clip" style={{ background: "var(--color-surface)" }}>
+      {/* Hero: bordeaux band; the title rises out of its mask once on load */}
+      <section
+        className="on-dark relative overflow-hidden text-center"
+        style={{ background: "var(--bordeaux)", paddingTop: "clamp(4.5rem, 8vw, 6.5rem)", paddingBottom: "clamp(6rem, 11vw, 8.5rem)" }}
+      >
         <div className="relative z-10 mx-auto max-w-3xl px-6">
-          <FloralSprig size={40} color="var(--gold)" className="mx-auto" />
+          <div className="hero-after flex justify-center">
+            <FloralSprig size={36} color="var(--gold)" />
+          </div>
           <h1
             className="mt-6"
             style={{
               fontFamily: "var(--font-serif)",
               fontSize: "clamp(2.25rem, 6vw, 4rem)",
               fontWeight: 400,
+              lineHeight: 1.05,
               letterSpacing: "0.16em",
               textTransform: "uppercase",
               color: "#FDF8F7",
             }}
           >
-            The Collection
+            <span className="hero-mask">
+              <span className="hero-line">The Collection</span>
+            </span>
           </h1>
-          <p className="mx-auto mt-5 max-w-lg text-sm font-light leading-relaxed sm:text-base" style={{ color: "rgba(253,248,247,0.85)" }}>
-            Every design is a carefully curated starting point — each one yours to personalize
-            completely. Find the one that feels like you.
+          <p
+            className="hero-after mx-auto mt-5 max-w-lg text-sm font-light leading-relaxed sm:text-base"
+            style={{ color: "rgba(253,248,247,0.85)", animationDelay: "160ms" }}
+          >
+            Eight wedding websites, each opening with an invitation of its own. Choose one, add your names, photos and
+            details, and send it to every guest.
+          </p>
+          <p className="hero-after label-luxury mt-6" style={{ color: "var(--gold)", animationDelay: "220ms" }}>
+            {templates.length} designs · from {formatPrice(minPrice)} · paid once
           </p>
         </div>
 
         {/* Curved cream sweep into the body */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10" style={{ height: "clamp(40px, 6vw, 80px)" }} aria-hidden>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10" style={{ height: "clamp(48px, 7vw, 96px)" }} aria-hidden>
           <svg viewBox="0 0 1440 100" preserveAspectRatio="none" className="h-full w-full" style={{ display: "block" }}>
             <path d="M0,100 L0,55 C360,-6 1080,-6 1440,55 L1440,100 Z" fill="var(--color-surface)" />
           </svg>
         </div>
-      </div>
+      </section>
 
-      {/* Grid / alternating rows */}
-      <div
-        className="mx-auto max-w-6xl px-6"
-        style={{ paddingTop: "clamp(2rem, 5vw, 4rem)", paddingBottom: "var(--spacing-section-xl)" }}
-      >
+      <div className="mx-auto max-w-6xl px-6" style={{ paddingTop: "clamp(2.5rem, 5vw, 4rem)", paddingBottom: "var(--spacing-section-xl)" }}>
         <TemplateGrid templates={templates} />
       </div>
     </div>

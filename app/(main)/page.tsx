@@ -52,7 +52,7 @@ export default function HomePage() {
             <Statement
               className="mt-8 max-w-3xl"
               style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.6rem, 3.6vw, 2.6rem)", fontWeight: 400, lineHeight: 1.32, letterSpacing: "0.02em", color: "var(--color-on-surface)", textWrap: "balance" }}
-              emStyle={{ fontStyle: "italic", color: "var(--color-primary)" }}
+              emStyle={{ fontStyle: "italic", color: "var(--jade-ink)" }}
               parts={[
                 { text: "We design " },
                 { text: "beautiful", em: true },
@@ -76,33 +76,39 @@ export default function HomePage() {
       </section>
 
       {/* ─── Our Services — arched cards ─── */}
-      <section style={{ paddingTop: "clamp(4rem, 8vw, 7rem)", paddingBottom: "clamp(4rem, 8vw, 7rem)", background: "var(--color-surface-container-low)", borderTop: "1px solid var(--color-outline)", borderBottom: "1px solid var(--color-outline)" }}>
+      {/* The one Rose Marble band (text on marble is ink or oxblood only) */}
+      <section style={{ paddingTop: "clamp(4rem, 8vw, 7rem)", paddingBottom: "clamp(4rem, 8vw, 7rem)", background: "var(--marble)" }}>
         <div className="mx-auto max-w-6xl px-6">
           <Reveal className="mb-14 flex flex-col items-center text-center">
-            <FloralSprig size={38} color="var(--color-primary)" />
+            <FloralSprig size={38} color="var(--oxblood)" />
             <h2 className="mt-6" style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.9rem, 4vw, 3rem)", fontWeight: 400, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--color-on-surface)" }}>
               In Every Template
             </h2>
-            <p className="mt-4 max-w-md text-sm font-light" style={{ color: "var(--color-on-surface-variant)" }}>
+            <p className="mt-4 max-w-md text-sm" style={{ color: "var(--color-on-surface)" }}>
               Every website you buy comes with all three, ready to personalize.
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-            {SERVICES.map((s) => (
-              <Link key={s.title} href="/templates" className="lift block" style={{ borderRadius: "999px 999px var(--radius-lg) var(--radius-lg)" }}>
+          <div className="rise-group grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {SERVICES.map((s, i) => (
+              <Link
+                key={s.title}
+                href="/templates"
+                className="rise lift block"
+                style={{ ["--i" as string]: i, borderRadius: "999px 999px var(--radius-lg) var(--radius-lg)" }}
+              >
                 <ArchCard className="h-full" style={{ border: "1px solid var(--color-outline)", background: "var(--color-surface-container-lowest)" }}>
                   <div className="zoom-frame relative" style={{ aspectRatio: "4/5" }}>
+                    {/* The real template section, shown whole: no overlay, so it reads as the product */}
                     <Image src={s.img} alt={s.alt} fill className="object-cover object-top" sizes="(max-width: 640px) 100vw, 33vw" />
-                    <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(47,20,30,0.9) 0%, rgba(47,20,30,0.6) 28%, transparent 62%)" }} aria-hidden />
-                    <div className="absolute inset-x-0 bottom-0 flex flex-col items-center p-6 text-center">
-                      <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full" style={{ background: "rgba(253,248,247,0.16)", backdropFilter: "blur(4px)" }}>
-                        <s.icon size={18} style={{ color: "#FDF8F7" }} />
-                      </span>
-                      <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "#FDF8F7" }}>{s.title}</p>
-                    </div>
                   </div>
-                  <p className="px-6 py-6 text-center text-sm font-light leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>{s.body}</p>
+                  <div className="flex flex-col items-center px-6 pb-7 pt-6 text-center" style={{ borderTop: "1px solid var(--color-outline)" }}>
+                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full" style={{ background: "var(--color-primary-container)" }}>
+                      <s.icon size={17} aria-hidden style={{ color: "var(--oxblood)" }} />
+                    </span>
+                    <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "1.35rem", fontWeight: 400, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--oxblood)" }}>{s.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>{s.body}</p>
+                  </div>
                 </ArchCard>
               </Link>
             ))}

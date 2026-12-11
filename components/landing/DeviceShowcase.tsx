@@ -36,10 +36,10 @@ export default function DeviceShowcase({ laptopId, phoneId, laptopName, phoneNam
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        timer = window.setTimeout(() => setOpen(true), 900);
+        timer = window.setTimeout(() => setOpen(true), 700);
         io.disconnect();
       },
-      { threshold: 0.5 }
+      { threshold: 0.85 }
     );
     io.observe(el);
     return () => {
@@ -51,22 +51,33 @@ export default function DeviceShowcase({ laptopId, phoneId, laptopName, phoneNam
   if (!laptop || !phone) return null;
 
   return (
-    <div ref={ref} className="relative mx-auto max-w-5xl pb-6 sm:pb-10">
-      <div className="device-laptop mx-auto w-[94%] sm:w-[86%]">
-        <div className={`device-screen screen-swap ${open ? "is-open" : ""}`}>
-          <Image src={laptop.intro} alt="" fill className="object-cover object-top" sizes="(max-width: 768px) 90vw, 820px" />
-          <Image
-            src={laptop.home}
-            alt={`The ${laptopName} template: the couple's wedding website on a laptop`}
-            fill
-            className="screen-after object-cover object-top"
-            sizes="(max-width: 768px) 90vw, 820px"
-          />
+    <div className="ds-track">
+      <div ref={ref} className="ds-stage relative mx-auto max-w-5xl pb-6 sm:pb-10">
+        <div className="ds-laptop mx-auto w-[94%] sm:w-[86%]">
+          {/* The lid hinges on the base: its screen faces the reader, its aluminium back faces away. */}
+          <div className="ds-lid">
+            <div className="device-laptop">
+              <div className={`device-screen screen-swap ${open ? "is-open" : ""}`}>
+                <Image src={laptop.intro} alt="" fill className="object-cover object-top" sizes="(max-width: 768px) 90vw, 820px" />
+                <Image
+                  src={laptop.home}
+                  alt={`The ${laptopName} template: the couple's wedding website on a laptop`}
+                  fill
+                  className="screen-after object-cover object-top"
+                  sizes="(max-width: 768px) 90vw, 820px"
+                />
+                <span aria-hidden className="ds-glare" />
+              </div>
+            </div>
+            <div aria-hidden className="ds-lid-back" />
+          </div>
+          <div aria-hidden className="device-laptop-base" />
         </div>
-      </div>
-      <div className="device-phone absolute -bottom-2 right-0 w-[26%] max-w-[190px] sm:bottom-0 sm:right-[2%]">
-        <div className="device-screen">
-          <Image src={phone.phone} alt={`The ${phoneName} template on a phone`} fill className="object-cover object-top" sizes="190px" />
+        <div className="ds-phone device-phone absolute -bottom-2 right-0 w-[26%] max-w-[190px] sm:bottom-0 sm:right-[2%]">
+          <div className="device-screen">
+            <Image src={phone.phone} alt={`The ${phoneName} template on a phone`} fill className="object-cover object-top" sizes="190px" />
+            <span aria-hidden className="ds-phone-sleep" />
+          </div>
         </div>
       </div>
     </div>

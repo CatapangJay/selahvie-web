@@ -80,21 +80,21 @@ export default function VideoHero() {
             <source src={HERO_VIDEO_SRC} type="video/mp4" />
           </video>
         )}
-        {/* Rose-gold tint: a "color" blend takes the photo's yellows toward the brand's rose
+        {/* Rose Marble tint: a "color" blend takes the photo's yellows toward the brand's marble
             while keeping its light and shadow. */}
-        <div className="absolute inset-0" style={{ background: "#C9907F", mixBlendMode: "color", opacity: 0.42 }} />
-        {/* Scrim: plum-rose, top-lighter → bottom-darker, so the white headline and copy stay readable */}
+        <div className="absolute inset-0" style={{ background: "#DCA997", mixBlendMode: "color", opacity: 0.5 }} />
+        {/* Scrim: oxblood, top-lighter → bottom-darker, so the white headline and copy stay readable */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(58,26,36,0.40) 0%, rgba(58,26,36,0.32) 45%, rgba(66,24,38,0.74) 100%)",
+              "linear-gradient(180deg, rgba(60,16,18,0.40) 0%, rgba(60,16,18,0.30) 45%, rgba(72,16,20,0.76) 100%)",
           }}
         />
       </div>
 
       {/* Content (z-10) — vertically centered between the fixed nav and the bottom curve */}
-      <div className="relative z-10 flex flex-col items-center">
+      <div className="hero-recede relative z-10 flex flex-col items-center">
         <h1
           className="max-w-4xl"
           style={{

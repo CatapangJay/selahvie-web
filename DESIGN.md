@@ -125,3 +125,10 @@ Prefer surface-tone stacking over heavy shadows. When an element must float, use
 ## 8. Retired from the previous system
 
 The old `.docs/design.MD` described a different, drifted system; these are explicitly retired: gradient/"silk-sheen" CTAs, glassmorphism as a default rule, the strict "no 1px lines ever" rule (hairlines are welcome now), Dusty-Rose+Sage+Gold-as-equals (rose now leads, gold is rare), Noto Serif + Plus Jakarta Sans (→ Fraunces/Playfair + Inter/Outfit), and the uppercase tracked eyebrow above every section. See [.docs/design.MD](.docs/design.MD) for the full engineering-side spec kept in sync with this file.
+
+## Be My Guest palette (2026-11-27): Rose Marble · Oxblood · Jade
+
+The public site (`.bmg-site`, `app/(main)/layout.tsx`) and the signed-in app (`.bmg-app`) re-point the colour tokens to this palette in `app/globals.css`; `:root` keeps the older rose values because the published wedding templates' shared sections read them. Roles:
+- **Oxblood `#5C1518`**: primary actions, links, headings, the dark band (12.3:1 on surface; white on it 13.3:1).
+- **Rose Marble `#DCA997`**: the surface family (`#FBF4F1` → `#E2BFB1`) and one full marble band. Text on marble is ink or oxblood only (ink-variant is 3.9:1 there).
+- **Jade `#3DB87D`**: the rare bright accent (it replaces gold): only on oxblood (5.3:1) or as a fill under ink/oxblood text (6.2–6.9:1), never as text on light grounds. Jade-coloured text on light uses `--jade-ink #1C6E4B` (5.7:1).

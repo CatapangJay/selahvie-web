@@ -2,27 +2,23 @@
 
 import { WeddingTemplate, TemplateTag } from "@/types/template";
 import { TEMPLATE_TAGS, SORT_OPTIONS } from "@/lib/constants";
-import { useState } from "react";
+import { useId, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Heart, ArrowRight } from "lucide-react";
 import { useFavoritesStore } from "@/store/favoritesStore";
 import { useHydrated } from "@/lib/useHydrated";
 import { formatPrice } from "@/lib/utils";
+import { screensFor } from "@/lib/templateScreens";
 import Select from "@/components/ui/Select";
-import TemplatePreviewMock from "./TemplatePreviewMock";
-import Reveal from "@/components/ui/Reveal";
 
 interface Props {
   templates: WeddingTemplate[];
 }
 
-const SAMPLE_COUPLES: [string, string][] = [
-  ["Ava", "Liam"],
-  ["Sofia", "Noah"],
-  ["Mia", "Ethan"],
-  ["Isla", "Kai"],
-  ["Lena", "Theo"],
-];
+const EASE_ENTER = [0.22, 1, 0.36, 1] as const;
+const LAYOUT_SPRING = { type: "spring", bounce: 0, visualDuration: 0.45 } as const;
 
 export default function TemplateGrid({ templates }: Props) {
   const [activeTag, setActiveTag] = useState<string>("All");
@@ -32,6 +28,7 @@ export default function TemplateGrid({ templates }: Props) {
   const favoriteIds = useFavoritesStore((s) => s.ids);
   const toggleFavorite = useFavoritesStore((s) => s.toggle);
   const favCount = hydrated ? favoriteIds.length : 0;
+  const pillId = useId();
 
   const filtered = templates
     .filter((t) => (onlyFavorites ? favoriteIds.includes(t.id) : true))
@@ -44,133 +41,177 @@ export default function TemplateGrid({ templates }: Props) {
     });
 
   return (
-    <div>
-      {/* Filter bar */}
+    <MotionConfig reducedMotion="user">
+      {/* Filters: the current style is marked by one pill that slides to the chip you pick */}
       <div
-        className="mb-16 flex flex-col gap-4 pb-6 sm:flex-row sm:items-center sm:justify-between"
+        className="mb-12 flex flex-col gap-4 pb-6 md:flex-row md:items-center md:justify-between"
         style={{ borderBottom: "1px solid var(--color-outline)" }}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
+            type="button"
             onClick={() => setOnlyFavorites((v) => !v)}
             aria-pressed={onlyFavorites}
-            className="label-luxury inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 px-3 py-1.5 transition-all duration-200"
-            style={{
-              background: onlyFavorites ? "var(--color-primary)" : "transparent",
-              color: onlyFavorites ? "var(--color-surface)" : "var(--color-on-surface-variant)",
-              border: `1px solid ${onlyFavorites ? "var(--color-primary)" : "var(--color-outline)"}`,
-              borderRadius: "var(--radius-sm)",
-            }}
+            className="tp-chip label-luxury"
+            data-on={onlyFavorites || undefined}
           >
-            <Heart size={12} fill={onlyFavorites ? "currentColor" : "none"} />
+            <Heart size={12} aria-hidden fill={onlyFavorites ? "currentColor" : "none"} />
             Saved{favCount > 0 ? ` (${favCount})` : ""}
           </button>
-          {TEMPLATE_TAGS.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => setActiveTag(tag)}
-              className="label-luxury inline-flex min-h-[36px] cursor-pointer items-center px-3 py-1.5 transition-all duration-200"
-              style={{
-                background: activeTag === tag ? "var(--color-primary)" : "transparent",
-                color: activeTag === tag ? "var(--color-surface)" : "var(--color-on-surface-variant)",
-                border: `1px solid ${activeTag === tag ? "var(--color-primary)" : "var(--color-outline)"}`,
-                borderRadius: "var(--radius-sm)",
-              }}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-
-        <Select
-          variant="chip"
-          aria-label="Sort templates"
-          value={sort}
-          onChange={setSort}
-          options={[...SORT_OPTIONS]}
-        />
-      </div>
-
-      {/* Grid */}
-      {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-          <p className="font-serif" style={{ fontFamily: "var(--font-serif)", fontSize: "3rem", fontWeight: 300, color: "var(--color-outline)", fontStyle: "italic" }}>
-            &empty;
-          </p>
-          <p className="text-sm font-light" style={{ color: "var(--color-on-surface-variant)" }}>
-            {onlyFavorites
-              ? "You haven't saved any templates yet. Tap the heart on a template to save it here."
-              : "No templates match that filter."}
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((t, i) => {
-            const favorited = hydrated && favoriteIds.includes(t.id);
+          <span aria-hidden className="mx-1.5 h-5 w-px" style={{ background: "var(--color-outline)" }} />
+          {TEMPLATE_TAGS.map((tag) => {
+            const active = activeTag === tag;
             return (
-              <Reveal key={t.id} index={i % 3} className="group relative flex flex-col">
-                {/* Preview */}
-                <Link
-                  href={`/templates/${t.id}`}
-                  className="relative block overflow-hidden shadow-ambient"
-                  style={{ aspectRatio: "4/5", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-outline)" }}
-                  aria-label={`View ${t.name}`}
-                >
-                  <div className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04]">
-                    <TemplatePreviewMock template={t} couple={SAMPLE_COUPLES[i % SAMPLE_COUPLES.length]} />
-                  </div>
-
-                  {/* Live-preview affordance on hover */}
-                  <span
-                    className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    aria-hidden
-                  >
-                    <span
-                      className="label-luxury inline-flex items-center gap-1.5 px-4 py-2"
-                      style={{ background: "rgba(253,248,247,0.92)", color: "var(--color-primary)", borderRadius: "var(--radius-full)", backdropFilter: "blur(4px)" }}
-                    >
-                      View template <ArrowRight size={12} />
-                    </span>
-                  </span>
-                </Link>
-
-                {/* Favorite heart (top-right, above the link) */}
-                <button
-                  onClick={() => toggleFavorite(t.id)}
-                  aria-pressed={favorited}
-                  aria-label={favorited ? `Remove ${t.name} from saved` : `Save ${t.name}`}
-                  className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full transition-transform hover:scale-110"
-                  style={{ background: "rgba(253,248,247,0.9)", backdropFilter: "blur(4px)" }}
-                >
-                  <Heart size={15} style={{ color: favorited ? "var(--color-primary)" : "var(--color-on-surface-muted)" }} fill={favorited ? "var(--color-primary)" : "none"} />
-                </button>
-
-                {/* Info */}
-                <div className="mt-4 flex flex-1 flex-col px-1">
-                  <p className="label-luxury mb-1.5" style={{ color: "var(--color-primary)" }}>{t.tags.join(" · ")}</p>
-                  <h2
-                    style={{ fontFamily: "var(--font-serif)", fontSize: "1.35rem", fontWeight: 400, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--color-on-surface)", lineHeight: 1.2 }}
-                  >
-                    {t.name}
-                  </h2>
-                  <div className="mt-3 flex items-center justify-between pt-3" style={{ borderTop: "1px solid var(--color-outline)" }}>
-                    <p className="font-serif" style={{ fontFamily: "var(--font-serif)", fontSize: "1.25rem", color: "var(--color-primary)" }}>
-                      {formatPrice(t.price)}
-                    </p>
-                    <Link
-                      href={`/preview/${t.id}`}
-                      className="label-luxury transition-opacity hover:opacity-70"
-                      style={{ color: "var(--color-on-surface-muted)" }}
-                    >
-                      Live preview
-                    </Link>
-                  </div>
-                </div>
-              </Reveal>
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setActiveTag(tag)}
+                aria-pressed={active}
+                className="tp-chip tp-chip-tag label-luxury"
+                data-active={active || undefined}
+              >
+                {active && (
+                  <motion.span aria-hidden layoutId={pillId} className="tp-chip-pill" transition={LAYOUT_SPRING} />
+                )}
+                <span className="relative">{tag}</span>
+              </button>
             );
           })}
         </div>
+
+        <Select variant="chip" aria-label="Sort templates" value={sort} onChange={setSort} options={[...SORT_OPTIONS]} />
+      </div>
+
+      {filtered.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex flex-col items-center justify-center gap-3 py-24 text-center"
+        >
+          <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.5rem", letterSpacing: "0.04em", color: "var(--color-on-surface)" }}>
+            {onlyFavorites ? "Nothing saved yet" : "No designs in that style yet"}
+          </p>
+          <p className="max-w-sm text-sm font-light" style={{ color: "var(--color-on-surface-variant)" }}>
+            {onlyFavorites
+              ? "Tap the heart on any design to keep it here while you decide."
+              : "Try another style, or see all eight."}
+          </p>
+        </motion.div>
+      ) : (
+        <div className="relative grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {filtered.map((t, i) => (
+              <TemplateTile
+                key={t.id}
+                template={t}
+                priority={i < 2}
+                favorited={hydrated && favoriteIds.includes(t.id)}
+                onToggleFavorite={() => toggleFavorite(t.id)}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
       )}
-    </div>
+    </MotionConfig>
+  );
+}
+
+interface TileProps {
+  template: WeddingTemplate;
+  priority: boolean;
+  favorited: boolean;
+  onToggleFavorite: () => void;
+}
+
+function TemplateTile({ template: t, priority, favorited, onToggleFavorite }: TileProps) {
+  const s = screensFor(t.id);
+  const palette = t.colorPalettes[0];
+
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1, transition: { duration: 0.4, ease: EASE_ENTER } }}
+      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18, ease: "easeIn" } }}
+      transition={{ layout: LAYOUT_SPRING }}
+      className="tp-card flex flex-col"
+    >
+      <div className="relative">
+        {/* The template as a guest meets it: its invitation on a laptop and a phone; hover opens both */}
+        <Link
+          href={`/templates/${t.id}`}
+          aria-label={`${t.name}: see the design`}
+          className="tp-frame lift block"
+          style={{
+            ["--tp-bg" as string]: palette?.background ?? "var(--color-surface-container)",
+            ["--tp-ink" as string]: palette?.primary ?? "var(--color-primary)",
+          }}
+        >
+          {s && (
+            <div className="tp-devices">
+              <div className="tp-laptop">
+                <div className="device-laptop">
+                  <div className="device-screen screen-swap">
+                    <Image src={s.intro} alt="" fill priority={priority} className="object-cover object-top" sizes="(max-width: 768px) 80vw, 420px" />
+                    <Image
+                      src={s.home}
+                      alt={`${t.name} on a laptop`}
+                      fill
+                      className="screen-after object-cover object-top"
+                      sizes="(max-width: 768px) 80vw, 420px"
+                    />
+                  </div>
+                </div>
+                <div aria-hidden className="device-laptop-base" />
+              </div>
+              <div className="tp-phone device-phone">
+                <div className="device-screen screen-swap">
+                  <Image src={s.phoneIntro} alt="" fill priority={priority} className="object-cover object-top" sizes="130px" />
+                  <Image src={s.phone} alt={`${t.name} on a phone`} fill className="screen-after object-cover object-top" sizes="130px" />
+                </div>
+              </div>
+            </div>
+          )}
+        </Link>
+
+        <button
+          type="button"
+          onClick={onToggleFavorite}
+          aria-pressed={favorited}
+          aria-label={favorited ? `Remove ${t.name} from saved` : `Save ${t.name}`}
+          className="tp-heart absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full"
+          data-on={favorited || undefined}
+        >
+          <Heart size={16} aria-hidden fill={favorited ? "currentColor" : "none"} />
+        </button>
+      </div>
+
+      <div className="mt-5 flex flex-1 flex-col px-1">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.45rem", fontWeight: 400, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-on-surface)", lineHeight: 1.2 }}>
+            <Link href={`/templates/${t.id}`} className="link-draw">{t.name}</Link>
+          </h2>
+          <p className="shrink-0" style={{ fontFamily: "var(--font-serif)", fontSize: "1.2rem", color: "var(--color-primary)" }}>
+            {formatPrice(t.price)}
+          </p>
+        </div>
+        <p className="label-luxury mt-1.5" style={{ color: "var(--color-primary)" }}>{t.tags.join(" · ")}</p>
+        <p className="mt-3 line-clamp-2 text-sm font-light leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>
+          {t.description}
+        </p>
+        <div className="mt-4 flex items-center gap-6">
+          <Link
+            href={`/preview/${t.id}`}
+            className="arrow-nudge label-luxury inline-flex min-h-11 items-center gap-1.5"
+            style={{ color: "var(--color-primary)" }}
+          >
+            Open the live demo <ArrowRight size={13} aria-hidden />
+          </Link>
+          <Link href={`/templates/${t.id}`} className="link-draw label-luxury inline-flex min-h-11 items-center" style={{ color: "var(--color-on-surface-variant)" }}>
+            Details
+          </Link>
+        </div>
+      </div>
+    </motion.article>
   );
 }

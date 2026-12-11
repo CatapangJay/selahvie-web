@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { screensFor } from "@/lib/templateScreens";
 import { formatPrice } from "@/lib/utils";
@@ -11,11 +12,19 @@ import type { WeddingTemplate } from "@/types/template";
 const ADVANCE_MS = 5500;
 /** How long the centred slide shows its intro before its invitation opens. */
 const OPEN_AFTER_MS = 1100;
+const EASE_ENTER = [0.22, 1, 0.36, 1] as const;
+
+/** The caption travels the same way the phones do: in from the side they're coming from. */
+const caption: Variants = {
+  enter: (d: number) => ({ opacity: 0, x: d * 28 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.42, ease: EASE_ENTER } },
+  exit: (d: number) => ({ opacity: 0, x: d * -20, transition: { duration: 0.18, ease: "easeIn" } }),
+};
 
 /**
- * Every template, one at a time: the centred slide shows the intro guests meet
- * first, then "opens" to the site behind it; its neighbours wait smaller and
- * softer either side. Advances on its own, pausing on hover, focus, when it's
+ * Every template on a phone, one at a time: the centred phone shows the intro
+ * guests meet first, then "opens" to the site behind it; its neighbours wait
+ * smaller and softer either side. Advances on its own, pausing on hover, focus, when it's
  * off screen, with its pause button, and never under reduced motion.
  */
 export default function TemplateCarousel({ templates }: { templates: WeddingTemplate[] }) {
@@ -25,6 +34,7 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
   });
   const count = slides.length;
   const [index, setIndex] = useState(0);
+  const [dir, setDir] = useState(1);
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -32,8 +42,11 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
   const [reduce, setReduce] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const dragX = useRef<number | null>(null);
+  const dotId = useId();
 
   const go = (next: number) => {
+    if (next === index) return;
+    setDir(next > index ? 1 : -1);
     setOpened(false);
     setIndex(((next % count) + count) % count);
   };
@@ -105,17 +118,20 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
       {/* Stage: slides 68% wide on desktop (80% on phones), the active one centred */}
       <div className="overflow-hidden py-4" onPointerDown={onPointerDown} onPointerUp={onPointerUp} style={{ touchAction: "pan-y" }}>
         <div className="tc-track relative">
-          {/* Sizes the stage: an invisible copy of one slide's frame. */}
-          <div aria-hidden className="invisible mx-auto" style={{ width: "var(--tc-w)" }}>
-            <div className="hidden aspect-[1200/700] sm:block" />
-            <div className="aspect-[390/700] sm:hidden" />
+          {/* Sizes the stage: an invisible copy of one phone frame. */}
+          {/* Wrapped like a real slide, so the frame's % padding resolves against the same width. */}
+          <div aria-hidden className="invisible mx-auto pb-2" style={{ width: "var(--tc-w)" }}>
+            <div className="device-phone relative">
+              <div className="device-screen" />
+            </div>
           </div>
           {slides.map(({ t, s }, i) => {
             const active = i === index;
             // Offset from the centre, wrapped so the loop never runs out of neighbours.
             const half = Math.floor(count / 2);
             const o = ((i - index + count + half) % count) - half;
-            const near = Math.abs(o) <= 1;
+            const d = Math.abs(o);
+            const shown = d <= 2;
             return (
               <div
                 key={t.id}
@@ -127,25 +143,38 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
                 className="tc-slide"
                 style={{
                   ["--o" as string]: o,
-                  ["--s" as string]: active ? 1 : 0.86,
-                  opacity: active ? 1 : near ? 0.55 : 0,
-                  zIndex: active ? 2 : near ? 1 : 0,
+                  // Each step from the centre is smaller and softer; beyond two it's out of sight.
+                  // A deck: each phone further back is smaller and a touch dimmer, but solid.
+                  ["--s" as string]: d === 0 ? 1 : d === 1 ? 0.88 : 0.76,
+                  ["--b" as string]: d === 0 ? 1 : d === 1 ? 0.9 : 0.78,
+                  opacity: shown ? 1 : 0,
+                  zIndex: 3 - Math.min(d, 3),
                   cursor: active ? undefined : "pointer",
                 }}
-                onClick={() => !active && near && go(i)}
+                onClick={() => !active && shown && go(i)}
               >
+                {/* The template on a phone: its intro first, then the site it opens to */}
                 <div
-                  className="relative overflow-hidden"
-                  style={{ borderRadius: "var(--radius-lg)", boxShadow: active ? "0 30px 60px -28px rgba(47,30,38,0.45)" : "none", background: "var(--color-surface-container)" }}
+                  className="device-phone relative"
+                  style={{ boxShadow: active ? "0 30px 60px -24px rgba(43,20,21,0.5)" : "0 12px 24px -16px rgba(43,20,21,0.35)" }}
                 >
-                  {/* Desktop screens (landscape) */}
-                  <div className={`screen-swap relative hidden aspect-[1200/700] sm:block ${active && showOpened ? "is-open" : ""}`}>
-                    <Image src={s.intro} alt="" fill loading={near ? "eager" : "lazy"} className="object-cover object-top" sizes="(max-width: 1024px) 70vw, 760px" />
-                    <Image src={s.home} alt={`${t.name}: the opened wedding website`} fill loading={near ? "eager" : "lazy"} className="screen-after object-cover object-top" sizes="(max-width: 1024px) 70vw, 760px" />
-                  </div>
-                  {/* Phone screens (portrait) */}
-                  <div className="relative aspect-[390/700] sm:hidden">
-                    <Image src={s.phone} alt={`${t.name} on a phone`} fill loading={near ? "eager" : "lazy"} className="object-cover object-top" sizes="80vw" />
+                  <div className={`device-screen screen-swap ${active && showOpened ? "is-open" : ""}`}>
+                    <Image
+                      src={s.phoneIntro}
+                      alt=""
+                      fill
+                      loading={shown ? "eager" : "lazy"}
+                      className="object-cover object-top"
+                      sizes="(max-width: 640px) 62vw, (max-width: 1024px) 34vw, 280px"
+                    />
+                    <Image
+                      src={s.phone}
+                      alt={`${t.name} on a phone: the opened wedding website`}
+                      fill
+                      loading={shown ? "eager" : "lazy"}
+                      className="screen-after object-cover object-top"
+                      sizes="(max-width: 640px) 62vw, (max-width: 1024px) 34vw, 280px"
+                    />
                   </div>
                 </div>
               </div>
@@ -156,12 +185,26 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
 
       {/* The centred template's details */}
       <div className="mx-auto mt-6 flex max-w-xl flex-col items-center text-center" aria-live="polite">
-        <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.5rem, 2.6vw, 2rem)", letterSpacing: "0.04em", color: "var(--color-on-surface)" }}>
-          {current.name}
-        </p>
-        <p className="label-luxury mt-1" style={{ color: "var(--color-primary)" }}>
-          {current.tags.join(" · ")} · {formatPrice(current.price)}
-        </p>
+        <div className="relative w-full">
+          <AnimatePresence mode="popLayout" initial={false} custom={reduce ? 0 : dir}>
+            <motion.div
+              key={current.id}
+              custom={reduce ? 0 : dir}
+              variants={caption}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="w-full"
+            >
+              <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.5rem, 2.6vw, 2rem)", letterSpacing: "0.04em", color: "var(--color-on-surface)" }}>
+                {current.name}
+              </p>
+              <p className="label-luxury mt-1" style={{ color: "var(--color-primary)" }}>
+                {current.tags.join(" · ")} · {formatPrice(current.price)}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link
             href={`/preview/${current.id}`}
@@ -195,11 +238,17 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
               onClick={() => go(i)}
               className="flex h-11 w-7 items-center justify-center"
             >
-              <span
-                aria-hidden
-                className="block h-1.5 rounded-full transition-[width,background-color] duration-300"
-                style={{ width: i === index ? 22 : 7, background: i === index ? "var(--color-primary)" : "var(--color-outline)" }}
-              />
+              {i === index ? (
+                <motion.span
+                  aria-hidden
+                  layoutId={dotId}
+                  transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, visualDuration: 0.45 }}
+                  className="block h-1.5 rounded-full"
+                  style={{ width: 22, background: "var(--color-primary)" }}
+                />
+              ) : (
+                <span aria-hidden className="block h-1.5 rounded-full" style={{ width: 7, background: "var(--color-outline)" }} />
+              )}
             </button>
           ))}
         </div>

@@ -408,10 +408,11 @@ body:has(.bmg-app) {
    HOME PAGE MOTION. Three layers only:
    1. the hero enters once on load;
    2. hover and press on every link, button and linked photo;
-   3. two scroll moments in their own sections (a statement whose words
-      fill with ink, a photograph that develops).
-   Nothing else moves on scroll, content is whole at rest, and under
-   reduced motion everything stands.
+   3. scroll moments: a statement whose words fill with ink, a photograph
+      that develops, and scroll-linked depth (hero copy recedes, the
+      devices settle, the three arch cards rise in order).
+   The carousel's state changes (slide, caption, current dot) animate too.
+   Content is whole at rest, and under reduced motion everything stands.
    ═══════════════════════════════════════════════════════════════ */
 :root {
   --m-in: 150ms;
@@ -524,6 +525,84 @@ body:has(.bmg-app) {
 }
 @keyframes hero-drift { from { transform: translateY(0); } to { transform: translateY(20vh); } }
 
+/* ─── 3c. Scroll-linked depth ─── */
+/* Each piece is whole at rest: these only run on a scroll timeline, never on a class or a timer,
+   so crawlers, no-JS, unsupported browsers and reduced motion all see the finished layout.
+   They animate `translate`, so the hover `transform` on the same element still composes. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The hero copy lifts away faster than the photograph drifts, so the two separate in depth. */
+    .hero-recede {
+      animation: hero-recede linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70vh;
+    }
+    /* The laptop opens as the stage scrolls in: the lid starts nearly shut (its back towards us),
+       swings up on its hinge, and the screen turns to face the reader. Then the phone is set down
+       beside it and its screen wakes, the invitation arriving on the second device. */
+    /* The stage holds still for 70vh of scroll while it plays (native sticky, no scroll-jacking).
+       The extra length exists only here, so without support the page has no empty run. */
+    .ds-track { view-timeline-name: --ds; }
+    .ds-track::after { content: ""; display: block; height: 70vh; }
+    .ds-stage { position: sticky; top: max(96px, calc(50vh - min(28vw, 285px))); }
+    .ds-lid {
+      animation: ds-lid both;
+      animation-timeline: --ds;
+      animation-range: cover 28% cover 53%;
+    }
+    .ds-glare {
+      animation: ds-glare linear both;
+      animation-timeline: --ds;
+      animation-range: cover 42% cover 55%;
+    }
+    /* Once the lid is up, the laptop's invitation opens to the site behind it. */
+    .ds-lid .screen-swap .screen-after {
+      transition: none;
+      animation: ds-reveal linear both;
+      animation-timeline: --ds;
+      animation-range: cover 54% cover 58%;
+    }
+    .ds-phone {
+      animation: ds-set-down both;
+      animation-timeline: --ds;
+      animation-range: cover 52% cover 61%;
+    }
+    .ds-phone-sleep {
+      animation: ds-wake linear both;
+      animation-timeline: --ds;
+      animation-range: cover 59% cover 64%;
+    }
+    /* The three arch cards rise in reading order: one set of tools, three parts. */
+    /* Side by side only: stacked on a phone, each card simply scrolls in. */
+    @media (min-width: 640px) {
+      .rise-group { view-timeline-name: --rise; }
+      .rise {
+        animation: rise linear both;
+        animation-timeline: --rise;
+        animation-range: entry calc(4% + var(--i, 0) * 10%) cover calc(30% + var(--i, 0) * 6%);
+      }
+    }
+  }
+}
+@keyframes hero-recede { to { opacity: 0; translate: 0 -7vh; } }
+@keyframes ds-lid {
+  from { transform: rotateX(-82deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  to { transform: rotateX(0deg); }
+}
+@keyframes ds-glare {
+  from { opacity: 0; translate: -70% 0; }
+  40% { opacity: 1; }
+  to { opacity: 0; translate: 70% 0; }
+}
+@keyframes ds-set-down {
+  from { translate: 18% 34%; rotate: 9deg; opacity: 0; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  35% { opacity: 1; }
+  to { translate: 0 0; rotate: 0deg; opacity: 1; }
+}
+@keyframes ds-wake { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ds-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { translate: 0 56px; opacity: 0.35; } to { translate: 0 0; opacity: 1; } }
+
 /* ─── Devices: a laptop and a phone holding real template screens ─── */
 .device-laptop {
   position: relative;
@@ -532,26 +611,91 @@ body:has(.bmg-app) {
   padding: 1.6% 1.6% 0;
   box-shadow: 0 30px 60px -30px rgba(47, 30, 38, 0.45);
 }
-.device-laptop::after {
-  /* the base */
-  content: "";
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: -14px;
+/* the base, wider than the lid */
+.device-laptop-base {
+  position: relative;
+  margin: 0 -6%;
   height: 14px;
   border-radius: 0 0 14px 14px;
   background: linear-gradient(#d9cfd0, #b9adae);
 }
+/* Seen from a little above, so a lid that is nearly shut shows its back. */
+.ds-laptop { perspective: 2400px; perspective-origin: 50% -30%; transform-style: preserve-3d; }
+.ds-lid { position: relative; transform-origin: 50% 100%; transform-style: preserve-3d; }
+.ds-lid > .device-laptop { backface-visibility: hidden; }
+.ds-lid-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px 14px 4px 4px;
+  transform: rotateX(180deg);
+  backface-visibility: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.5) 0 2.2%, transparent 2.4%),
+    linear-gradient(160deg, #e6dcdc 0%, #c9bdbe 55%, #b3a6a7 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+/* Light across the glass as the lid turns through it; off the screen at rest. */
+.ds-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0.05) 54%, transparent 66%);
+}
+.ds-phone { transform-origin: 50% 100%; }
+/* The phone screen, dark until it wakes; awake at rest. */
+.ds-phone-sleep { position: absolute; inset: 0; z-index: 2; background: #050405; opacity: 0; pointer-events: none; }
 .device-screen { position: relative; overflow: hidden; aspect-ratio: 1200 / 700; border-radius: 4px 4px 0 0; background: #2a2224; }
 .device-phone {
   /* position comes from the call site (absolute beside the laptop, relative alone) */
-  border-radius: 30px;
-  background: #1f1a1c;
-  padding: 7px;
-  box-shadow: 0 24px 48px -20px rgba(47, 30, 38, 0.5);
+  border-radius: 17% / 8%;
+  /* The phone is its own size container, so the bezel (cqw below) is a share of the phone's
+     width wherever it sits; % padding would resolve against the parent instead. */
+  container-type: inline-size;
+  /* titanium: a dark band with a lighter rim, like the polished edge of the frame */
+  background: linear-gradient(145deg, #3d3637 0%, #1c1718 38%, #141011 62%, #2e2829 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #6b6062,
+    inset 0 0 0 3px #1a1516,
+    0 28px 50px -24px rgba(43, 20, 21, 0.55);
 }
-.device-phone .device-screen { aspect-ratio: 390 / 784; border-radius: 24px; }
+/* Side buttons: action + volume on the left, the side button on the right */
+.device-phone::before,
+.device-phone::after {
+  content: "";
+  position: absolute;
+  width: 1.4%;
+  border-radius: 2px;
+  background: #4a4142;
+}
+.device-phone::before { right: -1.1%; top: 25%; height: 12%; }
+.device-phone::after {
+  left: -1.1%;
+  top: 17%;
+  height: 21%;
+  background: linear-gradient(#4a4142 0 16%, transparent 16% 30%, #4a4142 30% 62%, transparent 62% 70%, #4a4142 70% 100%);
+}
+.device-phone .device-screen {
+  margin: 3.4cqw;
+  aspect-ratio: 390 / 820;
+  border-radius: 14% / 6.6%;
+  background: #000;
+}
+/* The dynamic island */
+.device-phone .device-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 1.8%;
+  left: 50%;
+  width: 32%;
+  height: 3.6%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #050505;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
 /* The invitation "opens" once: intro screen → opened home screen. */
 .screen-swap img { transition: opacity 900ms var(--ease-enter); }
 .screen-swap .screen-after { opacity: 0; }
@@ -564,8 +708,10 @@ body:has(.bmg-app) {
   top: 0;
   left: 50%;
   width: var(--tc-w);
-  transform: translateX(calc(-50% + var(--o) * (var(--tc-w) + var(--tc-gap)))) scale(var(--s));
-  transition: transform 700ms var(--ease-enter), opacity 700ms var(--ease-enter);
+  /* translate % is the slide's own width: each step shows 55% of the phone behind */
+  transform: translateX(calc(-50% + var(--o) * var(--tc-step))) scale(var(--s));
+  filter: brightness(var(--b, 1));
+  transition: transform 700ms var(--ease-enter), opacity 700ms var(--ease-enter), filter 700ms var(--ease-enter);
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-parallax { animation: none; }
@@ -573,6 +719,144 @@ body:has(.bmg-app) {
   .screen-swap img { transition: none; }
 }
 /* Slide width and gap; the track's transform reads them to centre the active slide. */
-.tc-track { --tc-w: 80%; --tc-gap: 1rem; }
-@media (min-width: 640px) { .tc-track { --tc-w: 68%; --tc-gap: 1.5rem; } }
-@media (min-width: 1024px) { .tc-track { --tc-w: 62%; --tc-gap: 2rem; } }
+/* Phone-width slides: one centred with neighbours on a phone, five in view from tablets up. */
+.tc-track { --tc-w: 56%; --tc-step: 42%; --tc-gap: 0px; }
+@media (min-width: 640px) { .tc-track { --tc-w: 30%; --tc-step: 55%; } }
+@media (min-width: 1024px) { .tc-track { --tc-w: 22%; --tc-step: 58%; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   BE MY GUEST PALETTE: Rose Marble · Oxblood · Jade
+   Scoped to the marketing site (.bmg-site, app/(main)/layout.tsx) and the
+   signed-in app (.bmg-app). :root keeps the old rose tokens because the
+   published wedding templates' shared sections read them.
+   Roles (contrast verified, WCAG AA):
+   - Oxblood #5C1518: actions, links, headings, dark bands (12.3:1 on surface; white on it 13.3:1)
+   - Rose Marble #DCA997: the surface family; one marble band (ink 8.4:1, oxblood 6.5:1 on it;
+     ink-variant only 3.9:1, so text on marble is ink or oxblood)
+   - Jade #3DB87D: the bright accent, only on oxblood (5.3:1) or as a fill under ink (6.9:1);
+     never text on light grounds (2.3:1). Jade text on light uses --jade-ink #1C6E4B (5.7:1).
+   ═══════════════════════════════════════════════════════════════ */
+.bmg-site,
+.bmg-app,
+body:has(.bmg-site),
+body:has(.bmg-app) {
+  --marble: #DCA997;
+  --oxblood: #5C1518;
+  --jade: #3DB87D;
+  --jade-ink: #1C6E4B;
+
+  --color-primary: #5C1518;
+  --color-primary-dim: #42100F;
+  --color-primary-container: rgba(92, 21, 24, 0.07);
+  --color-primary-container-strong: rgba(92, 21, 24, 0.12);
+
+  --color-surface: #FBF4F1;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F6E6E0;
+  --color-surface-container: #F0D9D0;
+  --color-surface-container-high: #E8CABE;
+  --color-surface-container-highest: #E2BFB1;
+
+  --color-on-surface: #2B1415;          /* 15.9:1 on surface */
+  --color-on-surface-variant: #6B4744;  /* 7.4:1 on surface, 5.2:1 on container-high */
+  --color-on-surface-muted: #7A5A56;    /* 5.6:1 on surface */
+  --color-outline: #E2CBC2;
+  --color-outline-variant: rgba(92, 21, 24, 0.18);
+  --color-success: #1C6E4B;
+
+  /* Aliases resolve where they're declared, so they're re-pointed here too. */
+  --surface: var(--color-surface);
+  --surface-1: var(--color-surface-container-low);
+  --surface-2: var(--color-surface-container);
+  --surface-3: var(--color-surface-container-high);
+  --ink: var(--color-on-surface);
+  --ink-variant: var(--color-on-surface-variant);
+  --ink-muted: var(--color-on-surface-muted);
+  --rose: var(--color-primary);
+  --rose-dim: var(--color-primary-dim);
+  --bordeaux: #5C1518;
+  /* The old "gold" role (the rare bright accent on dark) is jade in this palette. */
+  --gold: #3DB87D;
+}
+
+/* Statement moment, in the new palette: words fill from soft marble-brown to ink; the
+   italic words fill to jade-ink (the glass catching the light). */
+.bmg-site .statement em.w { animation-name: word-ink-jade; }
+@keyframes word-ink-jade { from { color: #8fa89a; } to { color: var(--jade-ink); } }
+.bmg-site .statement .w:not(em) { animation-name: word-ink-warm; }
+@keyframes word-ink-warm { from { color: #a8857f; } to { color: var(--color-on-surface); } }
+
+/* Cream buttons on photographs and the oxblood band light up jade on hover, ink text (6.9:1). */
+.bmg-site .btn-step:hover,
+.bmg-site .btn-step:focus-visible { background: var(--jade) !important; color: var(--oxblood) !important; }
+.bmg-site .btn-step:active { background: #34A26D !important; }
+.bmg-site .btn-primary:active,
+.bmg-app .btn-primary:active { background: #300B0C; }
+
+/* ═══════════════════════════════════════════════════════════════
+   TEMPLATES PAGE. The hero title rises once on load; cards lift and
+   open their invitation on hover; filtering reflows with Motion layout.
+   ═══════════════════════════════════════════════════════════════ */
+/* Filter chips: one pill marks the current style and slides between them. */
+.tp-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border-radius: var(--radius-full);
+  color: var(--color-on-surface-variant);
+  transition: color 200ms var(--ease-ui), background-color 200ms var(--ease-ui);
+  cursor: pointer;
+}
+@media (min-width: 768px) { .tp-chip { padding: 0 1rem; } }
+.tp-chip:hover { color: var(--color-on-surface); background: var(--color-primary-container); }
+.tp-chip[data-on] { color: var(--color-primary); background: var(--color-primary-container); }
+.tp-chip-tag[data-active] { color: #FDF8F7; background: transparent; }
+.tp-chip-pill { position: absolute; inset: 0; border-radius: inherit; background: var(--color-primary); }
+
+/* Card frame: the template's own paper colour, its laptop and phone standing on it. */
+.tp-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 11;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-outline);
+  background:
+    radial-gradient(120% 90% at 30% 20%, color-mix(in oklab, var(--tp-bg) 92%, #fff) 0%, transparent 60%),
+    color-mix(in oklab, var(--tp-ink) 7%, var(--tp-bg));
+}
+.tp-devices { position: absolute; inset: 11% 7% 13% 7%; }
+.tp-laptop { position: absolute; left: 3%; top: 0; width: 76%; }
+.tp-laptop .device-laptop { box-shadow: 0 22px 40px -26px rgba(47, 30, 38, 0.5); }
+.tp-laptop .device-laptop-base { height: 9px; border-radius: 0 0 10px 10px; }
+.tp-phone { position: absolute; right: 2%; bottom: -4%; width: 23%; }
+.tp-frame .screen-swap img { transition: opacity 650ms var(--ease-enter); }
+.tp-phone .device-screen { transition: none; }
+.tp-phone .screen-swap img { transition-delay: 120ms; }
+.tp-heart {
+  color: var(--color-on-surface-muted);
+  background: rgba(253, 248, 247, 0.92);
+  transition: color 150ms var(--ease-ui), background-color 150ms var(--ease-ui);
+}
+.tp-heart:hover { color: var(--color-primary); background: #fff; }
+.tp-heart[data-on] { color: var(--color-primary); }
+.tp-heart:active svg { transform: scale(0.86); }
+.tp-heart svg { transition: transform var(--m-press) var(--ease-ui); }
+
+@media (hover: hover) and (pointer: fine) {
+  /* The invitation opens to the website behind it while the card is pointed at or focused. */
+  .tp-card:hover .screen-swap .screen-after,
+  .tp-card:focus-within .screen-swap .screen-after { opacity: 1; }
+  .tp-phone { transition: translate 500ms var(--ease-enter); }
+  .tp-card:hover .tp-phone { translate: 0 -3%; }
+}
+@media (hover: none) {
+  .tp-card:focus-within .screen-swap .screen-after { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-frame .screen-swap img,
+  .tp-phone { transition: none; }
+}
