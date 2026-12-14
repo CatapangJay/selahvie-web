@@ -199,7 +199,7 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
               <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.5rem, 2.6vw, 2rem)", letterSpacing: "0.04em", color: "var(--color-on-surface)" }}>
                 {current.name}
               </p>
-              <p className="label-luxury mt-1" style={{ color: "var(--color-primary)" }}>
+              <p className="mt-1 text-sm tabular-nums" style={{ color: "var(--color-on-surface-variant)" }}>
                 {current.tags.join(" · ")} · {formatPrice(current.price)}
               </p>
             </motion.div>
@@ -208,15 +208,15 @@ export default function TemplateCarousel({ templates }: { templates: WeddingTemp
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link
             href={`/preview/${current.id}`}
-            className="btn-primary label-luxury inline-flex min-h-[44px] items-center px-6"
-            style={{ borderRadius: "var(--radius-full)", color: "#fff", letterSpacing: "0.12em" }}
+            className="btn-primary inline-flex min-h-[44px] items-center px-6 text-sm font-medium"
+            style={{ borderRadius: "var(--radius-full)", color: "#fff" }}
           >
             Preview {current.name}
           </Link>
           <Link
             href={`/templates/${current.id}`}
-            className="btn-outline label-luxury inline-flex min-h-[44px] items-center px-6"
-            style={{ borderRadius: "var(--radius-full)", letterSpacing: "0.12em" }}
+            className="btn-outline inline-flex min-h-[44px] items-center px-6 text-sm font-medium"
+            style={{ borderRadius: "var(--radius-full)" }}
           >
             Details
           </Link>

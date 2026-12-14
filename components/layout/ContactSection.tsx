@@ -51,7 +51,7 @@ export default function ContactSection() {
     >
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 lg:grid-cols-12 lg:gap-16">
         <Reveal from="left" className="lg:col-span-5">
-          <p className="label-luxury mb-3" style={{ color: "var(--color-primary)" }}>Contact us</p>
+          <p className="mb-3 text-sm font-medium" style={{ color: "var(--color-primary)" }}>Contact us</p>
           <h2
             style={{
               fontFamily: "var(--font-serif)",
@@ -63,9 +63,9 @@ export default function ContactSection() {
               textWrap: "balance",
             }}
           >
-            Let&rsquo;s talk about <em style={{ fontStyle: "italic", color: "var(--color-primary)" }}>your day</em>
+            Let&rsquo;s talk about <span style={{ color: "var(--color-primary)" }}>your day</span>
           </h2>
-          <p className="mt-5 max-w-sm text-sm font-light leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>
             Questions about a template, personalizing your site, or managing RSVPs? Send us a note and we&rsquo;ll help
             you find the right fit.
           </p>
@@ -79,7 +79,7 @@ export default function ContactSection() {
                 <Mail size={16} strokeWidth={1.5} style={{ color: "var(--color-primary)" }} />
               </span>
               <span className="flex flex-col">
-                <span className="label-luxury" style={{ color: "var(--color-on-surface-variant)" }}>Email us</span>
+                <span className="text-xs" style={{ color: "var(--color-on-surface-variant)" }}>Email us</span>
                 <span className="text-sm transition-colors group-hover:text-[var(--color-primary)]" style={{ color: "var(--color-on-surface)" }}>
                   {CONTACT_EMAIL}
                 </span>
@@ -87,10 +87,10 @@ export default function ContactSection() {
             </a>
             <Link
               href="/templates"
-              className="arrow-nudge label-luxury inline-flex items-center gap-2 self-start transition-colors hover:text-[var(--color-primary-dim)]"
-              style={{ color: "var(--color-primary)", borderBottom: "1px solid var(--color-outline-variant)", paddingBottom: "0.35rem" }}
+              className="arrow-nudge inline-flex items-center gap-2 self-start pb-1 text-sm font-medium transition-colors hover:text-[var(--color-primary-dim)]"
+              style={{ color: "var(--color-primary)", borderBottom: "1px solid var(--color-outline-variant)" }}
             >
-              Or browse the templates first <ArrowRight size={13} />
+              Or browse the templates first <ArrowRight size={16} strokeWidth={1.5} />
             </Link>
           </div>
         </Reveal>

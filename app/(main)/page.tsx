@@ -11,15 +11,13 @@ import { sectionScreens } from "@/lib/templateScreens";
 import DevelopPhoto from "@/components/ui/DevelopPhoto";
 import FloralSprig from "@/components/ui/FloralSprig";
 import ArchCard from "@/components/ui/ArchCard";
-import { Palette, MailCheck, Globe } from "lucide-react";
 import { templates } from "@/data/templates";
-import { testimonials } from "@/data/testimonials";
 import { formatPrice } from "@/lib/utils";
 
 const SERVICES = [
-  { icon: Palette, title: "Invitations", body: "Curated, customizable designs you make your own — photos, colors, and your story.", img: sectionScreens.invitation, alt: "A Narra & Kapis invitation on a phone, the couple's names in a carved window" },
-  { icon: MailCheck, title: "RSVP & Guests", body: "A living guest list with meal counts and plus-ones, tracked and tallied for you.", img: sectionScreens.rsvp, alt: "The RSVP form of the Jewel Tones template" },
-  { icon: Globe, title: "Your Story", body: "Registry, travel, schedule, gallery, and well-wishes — all on one shareable link.", img: sectionScreens.story, alt: "The story section of the Eucalyptus Folio template" },
+  { title: "Invitations", body: "Curated, customizable designs you make your own — photos, colors, and your story.", img: sectionScreens.invitation, alt: "A Narra & Kapis invitation on a phone, the couple's names in a carved window" },
+  { title: "RSVP & Guests", body: "A living guest list with meal counts and plus-ones, tracked and tallied for you.", img: sectionScreens.rsvp, alt: "The RSVP form of the Jewel Tones template" },
+  { title: "Your Story", body: "Registry, travel, schedule, gallery, and well-wishes — all on one shareable link.", img: sectionScreens.story, alt: "The story section of the Eucalyptus Folio template" },
 ];
 
 /*
@@ -36,7 +34,6 @@ const SERVICES = [
 
 export default function HomePage() {
   const minPrice = Math.min(...templates.map((t) => t.price));
-  const featuredCouple = testimonials[0];
 
   return (
     <div className="overflow-x-clip" style={{ background: "var(--color-surface)" }}>
@@ -52,16 +49,15 @@ export default function HomePage() {
             <Statement
               className="mt-8 max-w-3xl"
               style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.6rem, 3.6vw, 2.6rem)", fontWeight: 400, lineHeight: 1.32, letterSpacing: "0.02em", color: "var(--color-on-surface)", textWrap: "balance" }}
-              emStyle={{ fontStyle: "italic", color: "var(--jade-ink)" }}
+              emStyle={{ fontStyle: "normal", color: "var(--jade-ink)" }}
               parts={[
                 { text: "We design " },
                 { text: "beautiful", em: true },
                 { text: " wedding website templates, and hand you the tools to make each one " },
                 { text: "unmistakably yours", em: true },
-                { text: "." },
               ]}
             />
-            <p className="mx-auto mt-6 max-w-xl text-sm font-light leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>
+            <p className="mx-auto mt-6 max-w-xl text-sm leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>
               Your wedding day is a chapter in your love story — and your website is where you invite everyone into it.
               Pick a design, add your photos, colors, and details, and collect RSVPs in one place. No design skills, no
               code.
@@ -102,10 +98,7 @@ export default function HomePage() {
                     {/* The real template section, shown whole: no overlay, so it reads as the product */}
                     <Image src={s.img} alt={s.alt} fill className="object-cover object-top" sizes="(max-width: 640px) 100vw, 33vw" />
                   </div>
-                  <div className="flex flex-col items-center px-6 pb-7 pt-6 text-center" style={{ borderTop: "1px solid var(--color-outline)" }}>
-                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full" style={{ background: "var(--color-primary-container)" }}>
-                      <s.icon size={17} aria-hidden style={{ color: "var(--oxblood)" }} />
-                    </span>
+                  <div className="flex flex-col items-center p-6 text-center" style={{ borderTop: "1px solid var(--color-outline)" }}>
                     <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "1.35rem", fontWeight: 400, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--oxblood)" }}>{s.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>{s.body}</p>
                   </div>
@@ -128,7 +121,7 @@ export default function HomePage() {
             >
               The Collection
             </h2>
-            <p className="mt-4 max-w-md text-sm font-light" style={{ color: "var(--color-on-surface-variant)" }}>
+            <p className="mt-4 max-w-md text-sm" style={{ color: "var(--color-on-surface-variant)" }}>
               Each design opens the way your guests will see it: the invitation first, then your website.
             </p>
           </div>
@@ -204,14 +197,16 @@ export default function HomePage() {
       </section>
       */}
 
-      {/* ─── Testimonial — split with photo ─── */}
+      {/* ─── Personal invitations — split with the phone ─── */}
       <section style={{ paddingTop: "clamp(4rem, 8vw, 7rem)", paddingBottom: "clamp(4rem, 8vw, 7rem)" }}>
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-2 lg:gap-16">
           <Reveal from="left">
-            <FloralSprig size={40} color="var(--color-primary)" />
-            <p className="mt-5 label-luxury" style={{ color: "var(--color-primary)" }}>{featuredCouple.names} · {featuredCouple.detail}</p>
-            <p className="mt-6" style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.5rem, 3vw, 2.25rem)", fontStyle: "italic", lineHeight: 1.35, color: "var(--color-on-surface)", textWrap: "balance" }}>
-              &ldquo;{featuredCouple.quote}&rdquo;
+            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.9rem, 4vw, 3rem)", fontWeight: 400, lineHeight: 1.15, letterSpacing: "0.02em", color: "var(--color-on-surface)", textWrap: "balance" }}>
+              Every guest is welcomed by name
+            </h2>
+            <p className="mt-5 max-w-md text-sm leading-relaxed" style={{ color: "var(--color-on-surface-variant)" }}>
+              Send each guest or family their own link. The invitation opens with their name on it, and their RSVP lands
+              straight in your guest list.
             </p>
           </Reveal>
           <Reveal from="right" index={1}>
@@ -230,17 +225,17 @@ export default function HomePage() {
         <div className="mx-auto max-w-2xl px-6 text-center">
           <Reveal>
             <FloralSprig size={40} color="var(--gold)" className="mx-auto" />
-            <h2 className="mt-6" style={{ fontFamily: "'Instrument Serif', 'Fraunces', serif", fontSize: "clamp(2rem, 5vw, 3.5rem)", fontStyle: "italic", lineHeight: 1.15, color: "#FDF8F7", textWrap: "balance" }}>
-              Find the template that tells your story.
+            <h2 className="mt-6" style={{ fontFamily: "'Instrument Serif', 'Fraunces', serif", fontSize: "clamp(2rem, 5vw, 3.5rem)", lineHeight: 1.15, color: "#FDF8F7", textWrap: "balance" }}>
+              Find the template that tells your story
             </h2>
-            <p className="mx-auto mt-5 max-w-md text-sm font-light leading-relaxed" style={{ color: "rgba(253,248,247,0.8)" }}>
-              Browse the collection and make one your own — beautifully personalized, from {formatPrice(minPrice)}, once.
+            <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed" style={{ color: "rgba(253,248,247,0.85)", textWrap: "balance" }}>
+              Browse the collection and make one your own, from {formatPrice(minPrice)}, paid once
             </p>
             <div className="mt-9 flex justify-center">
               <Link
                 href="/templates"
-                className="btn-step inline-flex min-h-[52px] items-center rounded-full px-11 text-sm"
-                style={{ background: "#FDF8F7", color: "var(--bordeaux)", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500 }}
+                className="btn-step inline-flex min-h-[52px] items-center rounded-full px-10 text-[0.9375rem]"
+                style={{ background: "#FDF8F7", color: "var(--bordeaux)", fontWeight: 500 }}
               >
                 Get started
               </Link>

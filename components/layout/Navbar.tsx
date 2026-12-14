@@ -75,10 +75,8 @@ export default function Navbar() {
         zIndex: "var(--z-sticky)",
         fontFamily: "var(--font-brand)",
         transition: "background 300ms ease, border-color 300ms ease, box-shadow 300ms ease",
-        // Solid = frosted surface; transparent = see-through over the bordeaux hero.
-        background: transparent ? "transparent" : "rgba(253, 248, 247, 0.88)",
-        backdropFilter: transparent ? "none" : "blur(16px) saturate(1.6)",
-        WebkitBackdropFilter: transparent ? "none" : "blur(16px) saturate(1.6)",
+        // Solid = the page surface; transparent = see-through over the photo hero.
+        background: transparent ? "transparent" : "var(--color-surface)",
         borderBottom: `1px solid ${transparent ? "transparent" : "var(--color-outline)"}`,
       }}
     >
@@ -151,7 +149,7 @@ export default function Navbar() {
             <ShoppingBag size={19} strokeWidth={1.5} />
             {count > 0 && (
               <span
-                className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+                className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium tabular-nums"
                 style={{ background: transparent ? "var(--gold)" : "var(--color-primary)", color: transparent ? "var(--bordeaux)" : "#FDF8F7" }}
               >
                 {count}

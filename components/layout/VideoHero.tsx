@@ -88,7 +88,7 @@ export default function VideoHero() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(60,16,18,0.40) 0%, rgba(60,16,18,0.30) 45%, rgba(72,16,20,0.76) 100%)",
+              "linear-gradient(180deg, rgba(60,16,18,0.44) 0%, rgba(60,16,18,0.40) 45%, rgba(72,16,20,0.76) 100%)",
           }}
         />
       </div>
@@ -106,7 +106,6 @@ export default function VideoHero() {
             textTransform: "uppercase",
             color: "#FDF8F7",
             textWrap: "balance",
-            textShadow: "0 2px 24px rgba(47,20,30,0.4)",
           }}
         >
           {/* Each line rises out of its own mask, 80ms apart (globals.css .hero-line). */}
@@ -120,7 +119,7 @@ export default function VideoHero() {
 
         <p
           className="hero-after mt-6 max-w-xl text-sm leading-relaxed sm:text-base"
-          style={{ color: "rgba(253,248,247,0.85)", fontWeight: 300, animationDelay: "430ms" }}
+          style={{ color: "rgba(253,248,247,0.9)", animationDelay: "430ms" }}
         >
           Wedding website templates you make your own, with RSVPs and your guest list built in.
         </p>
@@ -128,15 +127,8 @@ export default function VideoHero() {
         <div className="hero-after mt-9" style={{ animationDelay: "490ms" }}>
           <Link
             href="/templates"
-            className="btn-step inline-flex min-h-[52px] items-center rounded-full px-11 text-sm"
-            style={{
-              background: "#FDF8F7",
-              color: "var(--bordeaux)",
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              fontWeight: 500,
-              boxShadow: "0 8px 30px rgba(47,20,30,0.28)",
-            }}
+            className="btn-step inline-flex min-h-[52px] items-center rounded-full px-10 text-[0.9375rem]"
+            style={{ background: "#FDF8F7", color: "var(--bordeaux)", fontWeight: 500 }}
           >
             Get started
           </Link>

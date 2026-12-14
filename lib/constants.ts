@@ -6,7 +6,7 @@ export const APP_TAGLINE = "Invite beautifully. Host effortlessly.";
 // authenticated surface, surfaced only once a user has an account/session.
 export const NAV_LINKS = [
   { label: "Templates", href: "/templates" },
-  { label: "About Us", href: "/about" },
+  { label: "About us", href: "/about" },
   { label: "Contact", href: "/#contact" },
 ];
 

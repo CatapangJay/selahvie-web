@@ -9,7 +9,7 @@ const LINK_COLUMNS = [
     title: "Explore",
     links: [
       { href: "/templates", label: "Templates" },
-      { href: "/about", label: "About Us" },
+      { href: "/about", label: "About us" },
     ],
   },
   {
@@ -29,12 +29,12 @@ const LINK_COLUMNS = [
 ];
 
 const LEGAL_LINKS = [
-  { href: "#", label: "Privacy Policy" },
-  { href: "#", label: "Terms & Conditions" },
+  { href: "#", label: "Privacy policy" },
+  { href: "#", label: "Terms and conditions" },
 ];
 
 const linkClass =
-  "link-draw inline-flex min-h-11 items-center text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--color-on-surface-variant)] transition-colors duration-200 hover:text-[var(--color-primary)]";
+  "link-draw inline-flex min-h-10 items-center text-sm text-[var(--color-on-surface-variant)] transition-colors duration-200 hover:text-[var(--color-primary)]";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -85,16 +85,14 @@ export default function Footer() {
                 textWrap: "balance",
               }}
             >
-              Let us be <strong style={{ fontWeight: 600 }}>the one</strong> who brings{" "}
-              <strong style={{ fontWeight: 600 }}>your love story</strong> to every{" "}
-              <strong style={{ fontWeight: 600 }}>guest.</strong>
+              Let us be the one who brings your love story to every guest
             </p>
             <Link
               href="/templates"
-              className="arrow-nudge label-luxury mt-8 inline-flex items-center gap-2 transition-colors hover:text-[var(--color-primary-dim)]"
-              style={{ color: "var(--color-primary)", borderBottom: "1px solid var(--color-outline-variant)", paddingBottom: "0.35rem" }}
+              className="arrow-nudge mt-8 inline-flex items-center gap-2 pb-1 text-sm font-medium transition-colors hover:text-[var(--color-primary-dim)]"
+              style={{ color: "var(--color-primary)", borderBottom: "1px solid var(--color-outline-variant)" }}
             >
-              Find your template <ArrowRight size={13} />
+              Find your template <ArrowRight size={16} strokeWidth={1.5} />
             </Link>
           </div>
 
@@ -102,7 +100,7 @@ export default function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-6 lg:pt-2">
             {LINK_COLUMNS.map((col) => (
               <div key={col.title}>
-                <p className="label-luxury mb-5" style={{ color: "var(--color-on-surface)", fontWeight: 600 }}>
+                <p className="mb-2 text-sm font-medium" style={{ color: "var(--color-on-surface)" }}>
                   {col.title}
                 </p>
                 <ul className="flex flex-col">
@@ -133,10 +131,9 @@ export default function Footer() {
           <p className="text-xs" style={{ color: "var(--color-on-surface-variant)" }}>
             © {year} {APP_NAME}. All rights reserved.
           </p>
-          <div className="flex items-center gap-3 text-xs" style={{ color: "var(--color-on-surface-variant)" }}>
-            {LEGAL_LINKS.map(({ href, label }, i) => (
-              <span key={label} className="flex items-center gap-3">
-                {i > 0 && <span aria-hidden>|</span>}
+          <div className="flex items-center gap-6 text-xs" style={{ color: "var(--color-on-surface-variant)" }}>
+            {LEGAL_LINKS.map(({ href, label }) => (
+              <span key={label} className="flex items-center">
                 <Link href={href} className="inline-flex min-h-11 items-center transition-colors hover:text-[var(--color-primary)]">
                   {label}
                 </Link>
