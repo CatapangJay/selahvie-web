@@ -177,6 +177,8 @@ export interface SeatingTable {
 export type VenueElementKind =
   | "stage"
   | "danceFloor"
+  /** Open floor guests walk on: an aisle, carpet runner or walkway. The table finder routes through it. */
+  | "aisle"
   | "grazing"
   | "photobooth"
   | "bar"

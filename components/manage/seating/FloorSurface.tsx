@@ -309,6 +309,9 @@ const ELEMENT_PATTERN: Partial<Record<VenueElement["kind"], string>> = {
   danceFloor:
     "conic-gradient(rgb(47 30 38 / 0.06) 25%, transparent 0 50%, rgb(47 30 38 / 0.06) 0 75%, transparent 0) 0 0 / 2.4cqw 2.4cqw",
   entrance: "repeating-linear-gradient(90deg, transparent 0 0.8cqw, rgb(47 30 38 / 0.06) 0.8cqw 1cqw)",
+  // A runner: a soft border down each long edge (drawn along the box, so it turns with it).
+  aisle:
+    "linear-gradient(90deg, rgb(47 30 38 / 0.09) 0 0.3cqw, transparent 0.3cqw calc(100% - 0.3cqw), rgb(47 30 38 / 0.09) calc(100% - 0.3cqw)), linear-gradient(rgb(47 30 38 / 0.09) 0 0.3cqw, transparent 0.3cqw calc(100% - 0.3cqw), rgb(47 30 38 / 0.09) calc(100% - 0.3cqw))",
 };
 
 // ─── Surface ─────────────────────────────────────────────────────────────────

@@ -222,7 +222,7 @@ test.describe("Seating toolbar", () => {
     const { id } = await setup(page);
     await openSeating(page, id);
 
-    for (const name of ["Stage", "Dance floor", "Grazing table", "Photo booth", "Custom area", "Custom oval"]) {
+    for (const name of ["Stage", "Dance floor", "Aisle / carpet", "Photo booth", "Custom area", "Custom oval"]) {
       await showPlanTab(page);
       await ribbon(page).getByRole("group", { name: "Room" }).getByRole("button", { name, exact: true }).click();
       await expect(page.getByRole("tab", { name: "Feature", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -234,7 +234,7 @@ test.describe("Seating toolbar", () => {
     await pollPlan(id, (p) => p.elements.map((e) => [e.kind, e.shape])).toEqual([
       ["stage", "rect"],
       ["danceFloor", "rect"],
-      ["grazing", "rect"],
+      ["aisle", "rect"],
       ["photobooth", "rect"],
       ["custom", "rect"],
       ["custom", "ellipse"],

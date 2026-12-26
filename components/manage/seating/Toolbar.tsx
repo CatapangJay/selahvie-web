@@ -165,7 +165,7 @@ export default function Toolbar(p: Props) {
       <RoomSize room={p.room} minRoom={p.minRoom} onRoom={p.onRoom} />
       <RoomFeatures disabled={p.elementsFull} onAdd={p.onAddElement} />
       <Stack>
-        {(["stage", "danceFloor", "grazing"] as const).map((k) => (
+        {(["stage", "danceFloor", "aisle"] as const).map((k) => (
           <SmallButton key={k} icon={ELEMENT_ICON[k]} label={preset(k).label} onClick={() => p.onAddElement(preset(k))} disabled={p.elementsFull} />
         ))}
       </Stack>

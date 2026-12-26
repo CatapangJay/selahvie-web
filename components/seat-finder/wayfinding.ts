@@ -41,7 +41,7 @@ const CHAIR_REACH = SEAT_GAP + SEAT / 2;
 const WALL_GAP = 1.5;
 
 /** Features guests walk across rather than around. */
-const WALKABLE: ReadonlySet<VenueElementKind> = new Set(["danceFloor", "entrance", "exit"]);
+const WALKABLE: ReadonlySet<VenueElementKind> = new Set(["danceFloor", "aisle", "entrance", "exit"]);
 
 type Hit = { cx: number; cy: number; radius: number; rot: number; inside: (lx: number, ly: number) => boolean };
 

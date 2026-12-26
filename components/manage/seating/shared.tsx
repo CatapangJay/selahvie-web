@@ -14,6 +14,7 @@ import {
   ToyBrick,
   Camera,
   DoorOpen,
+  Footprints,
   Gift,
   Grape,
   Mic,
@@ -45,6 +46,7 @@ export const SEAT_FILL: Record<GuestSide | "none", string> = {
 export const ELEMENT_ICON: Record<VenueElementKind, LucideIcon> = {
   stage: Mic,
   danceFloor: Sparkles,
+  aisle: Footprints,
   grazing: Grape,
   photobooth: Camera,
   bar: Wine,

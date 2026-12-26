@@ -196,6 +196,7 @@ export const ELEMENT_PRESETS: ElementPreset[] = [
   { kind: "ledWall", label: "LED wall", shape: "rect", w: 30, h: 2 },
   { kind: "coupleTable", label: "Couple table", shape: "rect", w: 14, h: 5 },
   { kind: "danceFloor", label: "Dance floor", shape: "rect", w: 20, h: 14 },
+  { kind: "aisle", label: "Aisle / carpet", shape: "rect", w: 7, h: 40 },
   { kind: "music", label: "DJ / band", shape: "rect", w: 11, h: 6 },
   { kind: "techBooth", label: "Tech booth", shape: "rect", w: 12, h: 7 },
   { kind: "cake", label: "Cake table", shape: "ellipse", w: 6, h: 6 },
