@@ -227,7 +227,8 @@ export function stripFromAudiences(
 // ─── Name lookup ──────────────────────────────────────────────────────────────
 // Names match exactly once they're tidied up, never by guesswork: a partial word
 // ("Ana Cru") or a typo is not a name on the list. Mirrored in SQL by
-// app.normalize_name / app.name_score (db/migrations/0014_strict_name_matching.sql).
+// app.normalize_name / app.name_score (db/migrations/0014_strict_name_matching.sql,
+// leading titles from 0015_name_titles.sql).
 
 /** Letters NFD doesn't split into a base letter and an accent. */
 const SPECIAL_LETTERS: Record<string, string> = { æ: "ae", œ: "oe", ø: "o", ß: "ss", đ: "d", ð: "d", ł: "l", þ: "th", ı: "i" };
@@ -250,10 +251,25 @@ export function normalizeName(s: string): string {
     .trim();
 }
 
-const nameTokens = (normalized: string) => normalized.split(" ").filter((t) => t && !NAME_SUFFIXES.has(t));
+/**
+ * Titles a name may start with, which guests usually leave off (or add):
+ * "Aiah Canchila" = "Ptra. Aiah Canchila". Only leading ones are dropped.
+ */
+const NAME_TITLES = new Set([
+  "mr", "mrs", "ms", "miss", "mx", "dr", "dra", "atty", "engr", "arch", "prof", "hon",
+  "rev", "fr", "ptr", "ptra", "pastor", "ps", "bishop", "sir", "madam", "maam",
+]);
+
+const nameTokens = (normalized: string) => {
+  const words = normalized.split(" ").filter((t) => t && !NAME_SUFFIXES.has(t));
+  const first = words.findIndex((t) => !NAME_TITLES.has(t));
+  // A name made only of titles keeps them, so it still has something to match.
+  return first > 0 ? words.slice(first) : words;
+};
 
 /**
- * How well a typed name fits a name on the list (both normalized):
+ * How well a typed name fits a name on the list (both normalized). Leading
+ * titles (Mr., Ptra., Dr.…) and generational suffixes don't count on either side.
  *  1   the same name ("Dela Cruz" and "Delacruz" count as the same);
  *  0.9 the first and last name, middle names left out ("Maria Santos" → "Maria Clara Santos");
  *  0   anything else: a partial word, a typo, a first name alone.

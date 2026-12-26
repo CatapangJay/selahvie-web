@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { Check, Search, X } from "lucide-react";
+import { normalizeName } from "@/lib/invitations";
 import { tableShortLabel } from "@/lib/seating";
 import type { GuestListEntry, GuestSide, SeatingTable } from "@/types/wedding";
 import { Avatar } from "./FloorSurface";
@@ -34,7 +35,13 @@ export default function GuestRail({ summary, guests, tableOf, sideOf, pickedId, 
   const [reply, setReply] = useState<ReplyFilter>("any");
   const [over, setOver] = useState(false);
 
-  const q = query.trim().toLowerCase();
+  // Every typed word must appear somewhere in the name, in any order; accents and punctuation don't count.
+  const q = query.trim();
+  const words = normalizeName(q).split(" ").filter(Boolean);
+  const fits = (g: GuestListEntry) => {
+    const name = normalizeName(g.name);
+    return words.every((w) => name.includes(w));
+  };
   const byReply = guests.filter((g) => reply === "any" || (reply === "going" ? g.status === "attending" : isWaiting(g)));
   const counts = {
     unseated: byReply.filter((g) => !tableOf(g)).length,
@@ -43,7 +50,7 @@ export default function GuestRail({ summary, guests, tableOf, sideOf, pickedId, 
   };
   const shown = byReply
     .filter((g) => (seatFilter === "all" ? true : seatFilter === "seated" ? Boolean(tableOf(g)) : !tableOf(g)))
-    .filter((g) => !q || g.name.toLowerCase().includes(q))
+    .filter((g) => !q || fits(g))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const everyoneSeated = guests.length > 0 && guests.every((g) => tableOf(g));
