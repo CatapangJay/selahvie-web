@@ -174,6 +174,9 @@ export default function Toolbar(p: Props) {
         <SmallButton icon={Square} label="Custom area" onClick={() => p.onAddElement(CUSTOM_PRESETS.rect)} disabled={p.elementsFull} />
         <SmallButton icon={Circle} label="Custom oval" onClick={() => p.onAddElement(CUSTOM_PRESETS.ellipse)} disabled={p.elementsFull} />
       </Stack>
+      <Stack>
+        <SmallButton icon={ELEMENT_ICON.wall} label="Wall" onClick={() => p.onAddElement(preset("wall"))} disabled={p.elementsFull} />
+      </Stack>
     </Group>
   );
   const show = (

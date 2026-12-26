@@ -138,7 +138,10 @@ function obstacleGrid(floor: FinderFloor, targetId: string, margin: number, with
     }
   }
   for (const t of floor.tables) if (t.id !== targetId) paint(grid, tableHit(t, margin, chairs));
-  if (withElements) for (const e of floor.elements) if (!WALKABLE.has(e.kind)) paint(grid, elementHit(e, Math.min(margin, 0.6)));
+  // Walls block every attempt, even the last one that otherwise walks over features.
+  for (const e of floor.elements) {
+    if (e.kind === "wall" || (withElements && !WALKABLE.has(e.kind))) paint(grid, elementHit(e, Math.min(margin, 0.6)));
+  }
   return grid;
 }
 
@@ -491,7 +494,7 @@ type Landmark = { label: string; at: Pt; size: number };
 
 function landmarks(floor: FinderFloor, targetId: string): Landmark[] {
   const els = floor.elements
-    .filter((e) => e.kind !== "entrance" && e.label.trim())
+    .filter((e) => e.kind !== "entrance" && e.kind !== "wall" && e.label.trim())
     .map((e) => ({ label: theLabel(e.label), at: centreOf(e), size: Math.max(e.w, e.h) / 2 }));
   const tables = floor.tables
     .filter((t) => t.id !== targetId && t.name.trim())
@@ -585,7 +588,7 @@ const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th",
 const ordinal = (n: number) => ORDINALS[n - 1] ?? `${n}th`;
 
 /** Kinds worth naming as "next to …" (doors, pillars and restrooms don't help find a table). */
-const UNHELPFUL: ReadonlySet<VenueElementKind> = new Set(["entrance", "exit", "pillar", "restroom", "custom"]);
+const UNHELPFUL: ReadonlySet<VenueElementKind> = new Set(["entrance", "exit", "pillar", "restroom", "wall", "custom"]);
 
 /**
  * Where a table (and the guest's seat) is, the way you'd tell a guest at the door,

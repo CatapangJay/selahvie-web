@@ -515,6 +515,8 @@ const FloorSurface = forwardRef<HTMLDivElement, Props>(function FloorSurface(
         const label = featureLabelLayout(mode, w, h, rot);
         // Too little room across the text for a line of it: the icon alone.
         const iconOnly = mode === "icon" || label.cross < 1.8;
+        // A wall is drawn solid, with no name or icon on it.
+        const wall = el.kind === "wall";
         return (
           <div
             key={el.id}
@@ -547,14 +549,14 @@ const FloorSurface = forwardRef<HTMLDivElement, Props>(function FloorSurface(
               className="absolute inset-0 touch-none transition-[box-shadow,border-color] duration-150 disabled:cursor-default"
               style={{
                 cursor: readOnly ? "default" : picking ? "not-allowed" : locked ? "pointer" : d ? "grabbing" : "grab",
-                borderRadius: el.shape === "ellipse" ? "50%" : "var(--radius-sm)",
-                background: [ELEMENT_PATTERN[el.kind], "var(--color-surface-container)"].filter(Boolean).join(", "),
-                border: `${selected ? 1.5 : 1}px solid ${selected ? "var(--color-primary)" : "var(--color-outline)"}`,
+                borderRadius: el.shape === "ellipse" ? "50%" : wall ? 2 : "var(--radius-sm)",
+                background: wall ? "var(--color-on-surface-variant)" : [ELEMENT_PATTERN[el.kind], "var(--color-surface-container)"].filter(Boolean).join(", "),
+                border: `${selected ? 1.5 : 1}px solid ${selected ? "var(--color-primary)" : wall ? "var(--color-on-surface-variant)" : "var(--color-outline)"}`,
                 boxShadow: selected ? "0 0 0 3px var(--color-primary-container-strong)" : "none",
                 opacity: picking ? 0.6 : 1,
               }}
             >
-              <span
+              {!wall && <span
                 className="absolute left-1/2 top-1/2 flex items-center justify-center gap-[0.4cqw] overflow-hidden px-[0.4cqw] font-medium leading-tight"
                 style={{
                   width: `${label.width}cqw`,
@@ -573,7 +575,7 @@ const FloorSurface = forwardRef<HTMLDivElement, Props>(function FloorSurface(
                   }
                 />
                 {!iconOnly && <span className="truncate">{el.label}</span>}
-              </span>
+              </span>}
             </button>
             {selected && interactive && !locked && (
               <span

@@ -218,16 +218,19 @@ export function ElementRibbon({ element, canDuplicate, onPatch, onDuplicate, onD
           />
         </div>
       </Group>
-      <Group label="Name shows">
-        <Stack>
-          <SmallButton icon={Type} label="Upright" pressed={(element.labelMode ?? "upright") === "upright"} onClick={() => onPatch({ labelMode: undefined })} />
-          <SmallButton icon={RotateCw} label="Turns with it" pressed={element.labelMode === "along"} onClick={() => onPatch({ labelMode: "along" })} />
-        </Stack>
-        <Stack>
-          <SmallButton icon={ArrowDown} label="Reads down" pressed={element.labelMode === "down"} onClick={() => onPatch({ labelMode: "down" })} />
-          <SmallButton icon={ELEMENT_ICON[element.kind]} label="Icon only" pressed={element.labelMode === "icon"} onClick={() => onPatch({ labelMode: "icon" })} />
-        </Stack>
-      </Group>
+      {/* Walls are drawn solid with no name on them. */}
+      {element.kind !== "wall" && (
+        <Group label="Name shows">
+          <Stack>
+            <SmallButton icon={Type} label="Upright" pressed={(element.labelMode ?? "upright") === "upright"} onClick={() => onPatch({ labelMode: undefined })} />
+            <SmallButton icon={RotateCw} label="Turns with it" pressed={element.labelMode === "along"} onClick={() => onPatch({ labelMode: "along" })} />
+          </Stack>
+          <Stack>
+            <SmallButton icon={ArrowDown} label="Reads down" pressed={element.labelMode === "down"} onClick={() => onPatch({ labelMode: "down" })} />
+            <SmallButton icon={ELEMENT_ICON[element.kind]} label="Icon only" pressed={element.labelMode === "icon"} onClick={() => onPatch({ labelMode: "icon" })} />
+          </Stack>
+        </Group>
+      )}
       <Group label="Shape">
         <Stack>
           <SmallButton icon={Square} label="Rectangle" pressed={element.shape === "rect"} onClick={() => onPatch({ shape: "rect" })} />

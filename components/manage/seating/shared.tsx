@@ -1,6 +1,7 @@
 import type { DragEvent } from "react";
 import {
   BookHeart,
+  BrickWall,
   Cake,
   CakeSlice,
   Cylinder,
@@ -66,6 +67,7 @@ export const ELEMENT_ICON: Record<VenueElementKind, LucideIcon> = {
   restroom: Toilet,
   exit: LogOut,
   pillar: Cylinder,
+  wall: BrickWall,
   custom: Shapes,
 };
 

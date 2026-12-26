@@ -380,6 +380,14 @@ function Feature({ el, rot, isStart }: { el: VenueElement; rot: Rot; isStart: bo
   const cross = mode === "along" ? along.cross : mode === "down" ? screenW : screenH;
   const showIcon = mode === "icon" || !text || cross < 1.8;
   const base = Math.min(1.5, Math.max(1.05, Math.min(el.w, el.h) * 0.32));
+  // A wall is a solid line: no name or icon on it.
+  if (el.kind === "wall") {
+    return (
+      <g transform={`translate(${c.x} ${c.y}) rotate(${r})`} fill={colors.inkVariant} stroke="none">
+        <rect x={-el.w / 2} y={-el.h / 2} width={el.w} height={el.h} rx={0.3} />
+      </g>
+    );
+  }
   return (
     <g>
       <g transform={`translate(${c.x} ${c.y}) rotate(${r})`} fill={isStart ? accent : colors.feature} fillOpacity={isStart ? 0.14 : 1} stroke={isStart ? accent : colors.hairline} strokeWidth={0.25}>

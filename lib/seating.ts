@@ -214,6 +214,7 @@ export const ELEMENT_PRESETS: ElementPreset[] = [
   { kind: "entrance", label: "Entrance", shape: "rect", w: 10, h: 2.5 },
   { kind: "exit", label: "Exit", shape: "rect", w: 10, h: 2.5 },
   { kind: "pillar", label: "Pillar", shape: "ellipse", w: 4, h: 4 },
+  { kind: "wall", label: "Wall", shape: "rect", w: 30, h: 1.5 },
 ];
 
 export const CUSTOM_PRESETS: Record<VenueElement["shape"], ElementPreset> = {

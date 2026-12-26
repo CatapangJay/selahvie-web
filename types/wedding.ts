@@ -198,6 +198,8 @@ export type VenueElementKind =
   | "restroom"
   | "exit"
   | "pillar"
+  /** A wall or partition inside the room. The table finder never routes through it. */
+  | "wall"
   | "custom";
 
 /**
