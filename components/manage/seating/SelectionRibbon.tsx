@@ -177,6 +177,15 @@ export function TableRibbon({ table, seated, unseated, tags, canDuplicate, onPat
 
       {table.shape !== "round" && <RotationRows value={table.rotation ?? 0} onChange={(r) => onPatch({ rotation: r || undefined })} />}
 
+      {table.shape !== "round" && table.shape !== "curve" && (
+        <Group label="Name shows">
+          <Stack>
+            <SmallButton icon={Type} label="Upright" pressed={(table.labelMode ?? "upright") === "upright"} onClick={() => onPatch({ labelMode: undefined })} />
+            <SmallButton icon={RotateCw} label="Turns with it" pressed={table.labelMode === "along"} onClick={() => onPatch({ labelMode: "along" })} />
+          </Stack>
+        </Group>
+      )}
+
       <Group label="Arrange" last>
         <Stack>
           <SmallButton icon={Copy} label="Duplicate" onClick={onDuplicate} disabled={!canDuplicate} />

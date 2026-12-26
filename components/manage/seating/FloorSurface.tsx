@@ -613,7 +613,12 @@ const FloorSurface = forwardRef<HTMLDivElement, Props>(function FloorSurface(
         const q = query.trim();
         const matches = !q || name.toLowerCase().includes(q) || (t.tag ?? "").toLowerCase().includes(q);
         const curve = t.shape === "curve" ? curveGeometry(t) : null;
-        const lw = curve ? 11 : labelWidth(w, h, rot);
+        // "Turns with it": the name runs along the table at its full length, flipped
+        // past 90° so it never reads upside down. Otherwise it stays level on screen.
+        const along = !curve && t.labelMode === "along";
+        const lw = curve ? 11 : along ? w : labelWidth(w, h, rot);
+        const labelRot = along ? (rot > 90 && rot < 270 ? 180 : 0) : -rot;
+        const fit = along ? "break-words" : "truncate";
         const ring = selected || isDrop || isHome || snapping ? "var(--color-primary)" : over ? "var(--color-error)" : "var(--color-outline)";
         const fill = isDrop ? "var(--color-primary-container-strong)" : "var(--color-surface-container-lowest)";
 
@@ -770,12 +775,12 @@ const FloorSurface = forwardRef<HTMLDivElement, Props>(function FloorSurface(
                   top: curve ? `${curve.label.y}cqw` : t.shape === "arc" ? "62%" : "50%",
                   left: curve ? `${curve.label.x}cqw` : undefined,
                   width: `${lw}cqw`,
-                  transform: `translate(-50%, -50%) rotate(${-rot}deg)`,
+                  transform: `translate(-50%, -50%) rotate(${labelRot}deg)`,
                 }}
               >
                 {t.tag && (
                   <span
-                    className="max-w-full truncate px-[0.55cqw] py-[0.12cqw] font-medium"
+                    className={`max-w-full ${fit} px-[0.55cqw] py-[0.12cqw] font-medium`}
                     style={{
                       fontSize: "max(7px, 0.78cqw)",
                       background: "var(--color-on-surface)",
@@ -788,7 +793,7 @@ const FloorSurface = forwardRef<HTMLDivElement, Props>(function FloorSurface(
                     {t.tag}
                   </span>
                 )}
-                <span className="block max-w-full truncate font-semibold" style={{ fontSize: "max(9px, 1.1cqw)", color: "var(--color-on-surface)" }}>
+                <span className={`block max-w-full ${fit} font-semibold`} style={{ fontSize: "max(9px, 1.1cqw)", color: "var(--color-on-surface)" }}>
                   {name}
                 </span>
                 <span

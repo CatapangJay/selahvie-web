@@ -270,6 +270,17 @@ export function TableEditor({
             <RotationControl value={rotation} onChange={(r) => onPatch({ rotation: r || undefined })} />
           </Field>
         )}
+
+        {table.shape !== "round" && table.shape !== "curve" && (
+          <Field label="Name shows">
+            <Chips
+              label="Name shows"
+              value={table.labelMode ?? "upright"}
+              onChange={(mode) => onPatch({ labelMode: mode === "upright" ? undefined : mode })}
+              options={[["upright", "Upright"], ["along", "Turns with the table"]] as const}
+            />
+          </Field>
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">

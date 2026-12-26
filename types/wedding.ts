@@ -138,6 +138,9 @@ export interface SocialLink {
 /** Which partner's side a guest (or entourage member) is on. */
 export type GuestSide = "partner1" | "partner2";
 
+/** How a table's name is drawn (`SeatingTable.labelMode`). */
+export type TableLabelMode = "upright" | "along";
+
 export interface SeatingTable {
   id: string;
   name: string;
@@ -156,6 +159,11 @@ export interface SeatingTable {
   tag?: string;
   /** Degrees clockwise. Default 0. */
   rotation?: number;
+  /**
+   * How the name is drawn on a rotated table: "upright" stays level on screen
+   * (default), "along" turns with the table and uses its full length.
+   */
+  labelMode?: TableLabelMode;
   /**
    * Centre of the table. x is in plan units from the left wall (an 8-seat round is
    * ~10.6 wide); y is in steps of 0.625 units from the top wall. In the original
